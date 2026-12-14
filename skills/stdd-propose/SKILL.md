@@ -4,6 +4,7 @@ description: >-
   提案新变更：创建 OpenSpec change 并生成实现所需的全部产出物（brainstorm、proposal、
   design、specs、tasks、plan，按 schema 的 apply.requires 而定）。当用户想发起新变更、
   写提案、把想法落成变更规划时使用。需要 openspec CLI 与 superpowers 技能包。
+license: MIT
 ---
 
 # stdd-propose — 提案新变更

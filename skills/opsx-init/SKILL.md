@@ -6,12 +6,26 @@ description: >-
   superpowers-bridge-cn 简体中文 schema 并设为默认。当用户想给一个新仓库/现有仓库
   初始化 openspec（openspec init）、或不确定 openspec 是否已初始化、或想切换默认
   schema 时使用。
+license: MIT
 ---
 
 # opsx-init — 在当前仓库初始化 OpenSpec 工作流
 
 > 面向本技能包（sdd-tdd-workflow）的采纳者。产出：`openspec/` 目录 +
   `.agents/skills/`（6 个 openspec 技能）+ 可选的 `superpowers-bridge-cn` schema。
+
+## 本技能从哪里来（安装布局）
+
+三种安装方式，技能落地布局一致：各技能是**同级目录** `…/skills/<name>/`。
+
+| 安装方式 | 落地位置 | 说明 |
+| --- | --- | --- |
+| `pi install` / omp 插件 | `node_modules/sdd-tdd-workflow/skills/` | pi 按 `package.json` 的 `pi.skills` 发现 |
+| `npx skills add Philogag/pi-sdd-tdd-workflow -g` | `~/.agents/skills/<name>/` | 去掉 `-g` 则装到 `./.agents/skills/` |
+| `npm i` + `npx skills sync` | 同上（软链到已安装包内） | 随依赖版本自动更新 |
+
+所以 `../opsx-use-superpower-cn-schema/` 这类同级路径在三种布局下都成立；
+只有用 `--skill` **单装**本技能时才可能缺同级包（见 Step 2 的补齐方式）。
 
 ## 何时使用
 
@@ -128,14 +142,30 @@ openspec init --tools agents
 用 `ask_user_question` 询问是否接入本技能包自带的简体中文 schema
 （它是 `openspec init` 默认 `spec-driven` 的中文化 + Superpowers/SDD 融合版）：
 
-1. **定位 schema bundle**（相对本技能目录 `../opsx-use-superpower-cn-schema`）：
+1. **定位 schema bundle**。`npx skills add` / `pi install` 都把各技能作为**同级目录**
+   安装（`<scope>/skills/<name>/`），因此首选相对本技能目录的 `../`：
 
    ```bash
-   ls ../opsx-use-superpower-cn-schema/schema.yaml 2>/dev/null
+   for p in \
+     ../opsx-use-superpower-cn-schema/schema.yaml \
+     ~/.agents/skills/opsx-use-superpower-cn-schema/schema.yaml \
+     ~/.claude/skills/opsx-use-superpower-cn-schema/schema.yaml \
+     ~/.codex/skills/opsx-use-superpower-cn-schema/schema.yaml \
+     node_modules/sdd-tdd-workflow/skills/opsx-use-superpower-cn-schema/schema.yaml; do
+     [ -f "$p" ] && { echo "BUNDLE=$(cd "$(dirname "$p")" && pwd)"; break; }
+   done
    ```
 
-   - 找不到时，用 `find` 在技能包根目录搜索 `schema.yaml`（如
-     `node_modules/<pkg>/skills/opsx-use-superpower-cn-schema/`），或让用户提供路径。
+   - 全部落空说明当前只装了单个技能（`--skill opsx-init`）。此时**不要伪造** schema，
+     先让用户补齐：
+
+     ```bash
+     npx skills add Philogag/pi-sdd-tdd-workflow -g --skill opsx-use-superpower-cn-schema \
+       --skill opsx-init
+     # 或项目内：去掉 -g，装到 ./.agents/skills/
+     ```
+
+     仍找不到就让用户提供路径，不要跳过用户确认。
 
 2. **复制到项目**：
 

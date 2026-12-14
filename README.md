@@ -1,6 +1,14 @@
 # sdd-tdd-workflow
 
-用于分享 **skills** 的 [pi package](https://pi.dev/docs/latest/packages)，围绕 SDD（Spec-Driven Development）+ TDD（Test-Driven Development）工作流，同时兼容 omp（通过 `skills/<name>/SKILL.md` 发现）。
+用于分享 **skills** 的 [pi package](https://pi.dev/docs/latest/packages)，围绕 SDD（Spec-Driven Development）+ TDD（Test-Driven Development）工作流，同时兼容 omp（通过 `skills/<name>/SKILL.md` 发现）与 [`npx skills`](https://skills.sh)。
+
+三种安装通道共用同一份 `skills/` 目录：
+
+| 通道 | 命令 | 落地位置 |
+| --- | --- | --- |
+| pi package | `pi install git:github.com/Philogag/pi-sdd-tdd-workflow` | `node_modules/`，由 `pi.skills` 发现 |
+| npx skills（git 源） | `npx skills add Philogag/pi-sdd-tdd-workflow -g` | `~/.agents/skills/<name>/`（项目内去掉 `-g`） |
+| npx skills（npm 依赖） | `npm i -D sdd-tdd-workflow && npx skills sync` | 软链到 `.agents/skills/<name>/` |
 
 由 OpenSpec 和 Superpowers 驱动。
 
@@ -12,13 +20,16 @@
 
 ```
 sdd-tdd-workflow/
-├── package.json    # pi 清单：声明 skills 目录
-└── skills/         # 技能（每个技能是一个含 SKILL.md 的目录，按需加载）
-    ├── opsx-init/                        # 初始化 OpenSpec 工作流
-    ├── opsx-use-superpower-cn-schema/    # 简体中文 openspec schema 技能包
-    ├── stdd-propose/                     # ⚠️ 即将弃用：提案新变更
-    ├── stdd-apply/                       # ⚠️ 即将弃用：实现提案功能
-    └── stdd-archive/                     # ⚠️ 即将弃用：收尾提案变更
+├── package.json            # pi 清单（pi.skills）+ npm 元数据 + skills pack（skills 字段）
+├── scripts/check-skills.mjs # 校验技能与三种安装方式的约定（npm run check）
+├── LICENSE
+└── skills/                 # 技能（每个技能是一个含 SKILL.md 的目录，按需加载）
+    ├── kb-dox-init/                        # 启用 kb 知识库 + DOX 文档纪律
+    ├── opsx-init/                          # 初始化 OpenSpec 工作流
+    ├── opsx-use-superpower-cn-schema/      # 简体中文 openspec schema 技能包
+    ├── stdd-propose/                       # ⚠️ 即将弃用：提案新变更
+    ├── stdd-apply/                         # ⚠️ 即将弃用：实现提案功能
+    └── stdd-archive/                       # ⚠️ 即将弃用：收尾提案变更
 ```
 
 - `skills/`：每个技能是一个包含 `SKILL.md` 的目录，按需加载；omp 与 pi 均按
@@ -143,9 +154,11 @@ instructions 融合了 SDD 行为细节：对话纪律、apply 暂停条件、�
 
 ## 安装
 
+### 方式一：pi package（省略了也兼容 omp）
+
 ```bash
 # 通过 git 安装（发布到 GitHub 后）
-pi install git:github.com/Philogag/sdd-tdd-workflow
+pi install git:github.com/Philogag/pi-sdd-tdd-workflow
 
 # 通过 npm 安装（发布到 npm 后）
 pi install npm:sdd-tdd-workflow
@@ -156,3 +169,61 @@ pi install /absolute/path/to/sdd-tdd-workflow
 # 临时试用，不写入配置
 pi -e /absolute/path/to/sdd-tdd-workflow
 ```
+
+### 方式二：`npx skills`（git 源，跨 80+ agent）
+
+需要 Node.js ≥ 22.20。
+
+```bash
+# 全局（~/.agents/skills/），对所有项目生效
+npx skills add Philogag/pi-sdd-tdd-workflow -g
+
+# 只装到当前项目（./.agents/skills/）
+npx skills add Philogag/pi-sdd-tdd-workflow
+
+# 先看有哪些技能
+npx skills add Philogag/pi-sdd-tdd-workflow -l
+
+# 只装单个 / 子集（先看 -l 列表）
+npx skills add Philogag/pi-sdd-tdd-workflow -g --skill opsx-init --skill opsx-use-superpower-cn-schema
+
+# 只看提示词、不安装
+npx skills use Philogag/pi-sdd-tdd-workflow@opsx-init
+```
+
+安装后技能落在 `~/.agents/skills/<name>/`，可被 pi、Claude Code、Codex、Cursor 等
+共享目录的 agent 直接发现；再建其他 agent 的链接用 `-a <agent>`（如 `-a claude-code`，
+`--copy` 取代软链）。更新与卸载：
+
+```bash
+npx skills check            # 检查上游更新
+npx skills update -g        # 更新已装技能
+npx skills remove -g opsx-init
+```
+
+> ⚠️ 局部安装时注意：`opsx-init` 的 schema 接入依赖同级技能
+> `opsx-use-superpower-cn-schema`，两者请一起装（`--skill opsx-init
+> --skill opsx-use-superpower-cn-schema`），否则 `opsx-init` 会提示补齐。
+
+### 方式三：npm 依赖 + `npx skills sync`
+
+包内自带 `skills/`，装成依赖后 sync 会把它软链进项目（随依赖版本更新）：
+
+```bash
+npm i -D skills sdd-tdd-workflow
+npx skills sync -y                 # → ./.agents/skills/<name>/
+npx skills sync -a claude-code -y  # 同时为 Claude Code 建链
+```
+
+本包的 `package.json` 还声明了 `skills` 字段（[skills pack 规范](https://github.com/antfu/skills-npm/blob/main/SPEC.md)），
+把工作流依赖的 [superpowers](https://github.com/obra/superpowers) 技能一起固定到
+`v7.1.0`：`"skills": ["obra/superpowers#v7.1.0"]`。即装本包即得
+`brainstorming` / `test-driven-development` / `using-git-worktrees` 等前置技能。
+不想拉远端时加 `--no-remote`，或 `--exclude obra/superpowers` 单独排除。
+
+### 自检
+
+```bash
+npm run check   # 校验 SKILL.md frontmatter、跨技能引用、pi.skills / files / skills 字段
+```
+

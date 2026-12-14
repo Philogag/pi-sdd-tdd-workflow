@@ -4,6 +4,7 @@ description: >-
   收尾提案变更：校验产出物与任务完成度，归档 OpenSpec change 到
   openspec/changes/archive/YYYY-MM-DD-<name>/，合并开发分支并格式化后提交到主工作区。
   当用户想归档、收尾、合并某个 change 时使用。需要 openspec CLI 与 git。
+license: MIT
 ---
 
 # stdd-archive — 收尾提案变更

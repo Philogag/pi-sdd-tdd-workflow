@@ -5,6 +5,7 @@ description: >-
   prompt）。当用户想开始一次变更（/opsx:new、/opsx:ff、/opsx:propose），或在既有
   change 中继续 / apply / verify / archive，或想了解该 schema 的安装与使用方式时使用。
   与 openspec-* 系列 skill 互补：本 skill 负责 schema 的安装与全流程导航。
+license: MIT
 ---
 
 # opsx-use-superpower-cn-schema

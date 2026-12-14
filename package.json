@@ -1,17 +1,42 @@
 {
   "name": "sdd-tdd-workflow",
-  "version": "0.2.0",
-  "description": "Pi package sharing skills for the SDD + TDD workflow (omp compatible)",
+  "version": "0.3.0",
+  "description": "Agent skills for the SDD + TDD workflow: pi package, npx skills (git) and npx skills sync (npm) compatible",
+  "license": "MIT",
+  "author": "philogag",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Philogag/pi-sdd-tdd-workflow.git"
+  },
+  "homepage": "https://github.com/Philogag/pi-sdd-tdd-workflow#readme",
+  "bugs": {
+    "url": "https://github.com/Philogag/pi-sdd-tdd-workflow/issues"
+  },
   "keywords": [
-    "pi-package"
+    "pi-package",
+    "agent-skills",
+    "claude-skills",
+    "skills",
+    "sdd",
+    "tdd",
+    "openspec",
+    "superpowers"
   ],
   "files": [
     "skills",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
+  "scripts": {
+    "check": "node scripts/check-skills.mjs",
+    "prepublishOnly": "npm run check"
+  },
   "pi": {
     "skills": [
       "./skills"
     ]
-  }
+  },
+  "skills": [
+    "obra/superpowers#v7.1.0"
+  ]
 }

@@ -4,6 +4,7 @@ description: >-
   实现 OpenSpec 变更中的任务：读取 apply 指令与上下文文件，在隔离工作区按 tasks 推进
   实现并逐个提交。当用户想开始实现、继续实现某个 change、或说“开始写代码/执行任务”时使用。
   需要 openspec CLI 与 superpowers 技能包。
+license: MIT
 ---
 
 # stdd-apply — 实现提案功能
